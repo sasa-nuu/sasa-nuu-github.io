@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宮崎支社忘年会 クロスワード</title>
 <style>
-:root{--bg:#f7f6f2;--card:#ffffff;--text:#1f1e1b;--sub:#5f5e5a;--line:#b4b2a9;--key:#e6f1fb;--keytext:#0c447c;--ok:#3b6d11;--ng:#a32d2d;--focus:#378add;--hl:#faeeda}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1c1a;--card:#2c2c2a;--text:#f1efe8;--sub:#b4b2a9;--line:#5f5e5a;--key:#0c447c;--keytext:#e6f1fb;--ok:#97c459;--ng:#f09595;--focus:#85b7eb;--hl:#633806}}
-:root[data-theme="dark"]{--bg:#1c1c1a;--card:#2c2c2a;--text:#f1efe8;--sub:#b4b2a9;--line:#5f5e5a;--key:#0c447c;--keytext:#e6f1fb;--ok:#97c459;--ng:#f09595;--focus:#85b7eb;--hl:#633806}
+:root{--bg:#f7f6f2;--card:#ffffff;--text:#1f1e1b;--sub:#5f5e5a;--line:#b4b2a9;--key:#e6f1fb;--keytext:#0c447c;--ok:#3b6d11;--ng:#a32d2d;--focus:#378add;--hl:#faeeda;--cur:#fac775}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1c1a;--card:#2c2c2a;--text:#f1efe8;--sub:#b4b2a9;--line:#5f5e5a;--key:#0c447c;--keytext:#e6f1fb;--ok:#97c459;--ng:#f09595;--focus:#85b7eb;--hl:#633806;--cur:#854f0b}}
+:root[data-theme="dark"]{--bg:#1c1c1a;--card:#2c2c2a;--text:#f1efe8;--sub:#b4b2a9;--line:#5f5e5a;--key:#0c447c;--keytext:#e6f1fb;--ok:#97c459;--ng:#f09595;--focus:#85b7eb;--hl:#633806;--cur:#854f0b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.7}
 main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
@@ -16,18 +16,17 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:.02em}
 .layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:start}
 @media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
 .board-wrap{overflow-x:auto;padding:2px}
-.grid{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));gap:0;--cell:40px}
-@media (max-width:520px){.grid{--cell:min(30px,calc((100vw - 40px) / 12))}.w input{font-size:16px;padding-top:6px;line-height:1}.n,.m{font-size:8px;top:1px;bottom:auto}.n{left:2px}.m{right:2px}}
+.grid{position:relative;display:grid;grid-template-columns:repeat(var(--cols),var(--cell));gap:0;--cell:40px;user-select:none;-webkit-user-select:none}
 .c{width:var(--cell);height:var(--cell);position:relative}
-.w{border:1px solid var(--line);background:var(--card);margin:-0.5px}
+.w{border:1px solid var(--line);background:var(--card);margin:-0.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .w.k{background:var(--key)}
 .w.hl{background:var(--hl)}
-.w.k.hl{background:var(--hl)}
+.grid.focused .w.cur{background:var(--cur);box-shadow:inset 0 0 0 2px var(--focus)}
 .n{position:absolute;top:1px;left:3px;font-size:10px;color:var(--sub);line-height:1;pointer-events:none}
 .m{position:absolute;bottom:1px;right:2px;font-size:10px;color:var(--keytext);line-height:1;pointer-events:none}
-.w input{width:100%;height:100%;border:none;background:transparent;text-align:center;font:600 calc(var(--cell)*0.45) "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;padding:0;color:var(--text);outline:none;caret-color:transparent}
-.w input:focus{box-shadow:inset 0 0 0 2px var(--focus)}
-.ok input{color:var(--ok)}.ng input{color:var(--ng)}
+.ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 calc(var(--cell)*0.45) "Helvetica Neue",Arial,sans-serif;pointer-events:none}
+.ok .ch{color:var(--ok)}.ng .ch{color:var(--ng)}
+#typer{position:absolute;width:var(--cell);height:var(--cell);opacity:0;border:0;padding:0;margin:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;outline:none;z-index:-1}
 .kwlabel{font-size:13px;color:var(--sub);margin:20px 0 6px}
 .kw{display:flex;gap:6px;flex-wrap:wrap}
 .kw span{width:34px;height:34px;border:1px solid var(--line);background:var(--key);color:var(--keytext);display:flex;align-items:center;justify-content:center;font:600 16px "Helvetica Neue",Arial,sans-serif;border-radius:6px}
@@ -35,6 +34,7 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:.02em}
 button{font:inherit;font-size:14px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 button:hover{border-color:var(--sub)}
 .msg{font-size:14px;margin-top:10px;min-height:1.7em}
+.saved{font-size:12px;color:var(--sub);margin-top:6px;min-height:1.5em}
 .rules{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:20px}
 .rules ul{margin:0;padding-left:1.2em}
 h2{font-size:17px;font-weight:600;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
@@ -42,8 +42,14 @@ h2{font-size:17px;font-weight:600;margin:0 0 8px;border-bottom:1px solid var(--l
 .clues li{display:grid;grid-template-columns:2em minmax(0,1fr);padding:4px 6px;border-radius:6px;cursor:pointer}
 .clues li b{font-weight:600}
 .clues li.act{background:var(--hl)}
-@media (max-width:520px){.kw{gap:3px}.kw span{width:26px;height:26px;font-size:14px;border-radius:5px}h1{font-size:20px}}
-@media print{.btns,.msg{display:none}body{background:#fff}.w input{color:#000}}
+@media (max-width:520px){
+ .grid{--cell:min(30px,calc((100vw - 40px) / 12))}
+ .ch{font-size:15px;padding-top:6px;line-height:1}
+ .n,.m{font-size:8px;top:1px;bottom:auto}.n{left:2px}.m{right:2px}
+ .kw{gap:3px}.kw span{width:26px;height:26px;font-size:14px;border-radius:5px}
+ h1{font-size:20px}
+}
+@media print{.btns,.msg,.saved{display:none}body{background:#fff}.ch{color:#000}}
 </style>
 </head>
 <body>
@@ -54,13 +60,16 @@ h2{font-size:17px;font-weight:600;margin:0 0 8px;border-bottom:1px solid var(--l
 <li>答えはすべて半角の英字（ローマ字・英語）または数字で入力します。</li>
 <li>ハイフンなどの記号は省いて入力します（例：F8-AI → F8AI）。</li>
 <li>マスをクリックすると入力できます。同じマスをもう一度クリックすると、ヨコ・タテの向きが切り替わります。</li>
+<li>日本語入力になっている場合は、最初に一度だけ英数入力に切り替えてください。マスを移っても切り替わりません。</li>
+<li>入力した内容はこのブラウザに自動で保存され、再読み込みしても残ります。</li>
 </ul></div>
 <div class="layout">
 <section>
-<div class="board-wrap"><div class="grid" id="grid"></div></div>
+<div class="board-wrap"><div class="grid" id="grid"><input id="typer" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="マスに入力"></div></div>
 <div class="kwlabel">キーワード</div>
 <div class="kw" id="kw"></div>
 <div class="btns"><button id="clr">クリア</button></div>
+<div class="saved" id="saved" aria-live="polite"></div>
 </section>
 <section class="clues">
 <h2>ヨコのカギ</h2>
@@ -86,9 +95,12 @@ const CLUES={
     7:"BOXやマンホールをはじめとした下水道関連の製品で対応した、下水道施設の最新の基準年",
     8:"宮崎支社が開設されたのは西暦何年？"}};
 const SHOW_TOOLS=false;
+const STORE_KEY='miyazaki-bonenkai-crossword-2026:no-answers';
 const MARK=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+const SENT='​';
 const H=R.length,W=R[0].length,isW=(r,c)=>r>=0&&c>=0&&r<H&&c<W&&R[r][c]!=='.';
-const grid=document.getElementById('grid');grid.style.setProperty('--cols',W);
+const grid=document.getElementById('grid'),typer=document.getElementById('typer');
+grid.style.setProperty('--cols',W);
 const cell={},words=[];let num=0;
 for(let r=0;r<H;r++)for(let c=0;c<W;c++){
   const d=document.createElement('div');d.className='c';grid.appendChild(d);
@@ -99,39 +111,96 @@ for(let r=0;r<H;r++)for(let c=0;c<W;c++){
     if(sA){const w={dir:'A',n:num,cells:[]};for(let j=c;isW(r,j);j++)w.cells.push(r+','+j);words.push(w)}
     if(sD){const w={dir:'D',n:num,cells:[]};for(let i=r;isW(i,c);i++)w.cells.push(i+','+c);words.push(w)}}
   if(KEY[k]){d.classList.add('k');const m=document.createElement('span');m.className='m';m.textContent=MARK[KEY[k]-1];d.appendChild(m)}
-  const inp=document.createElement('input');inp.maxLength=2;inp.autocomplete='off';inp.spellcheck=false;
-  inp.setAttribute('inputmode','latin');inp.setAttribute('aria-label',`${r+1}行目 ${c+1}列目`);
-  d.appendChild(inp);cell[k]={d,inp,ans:R[r][c],key:KEY[k],r,c};
+  const ch=document.createElement('span');ch.className='ch';d.appendChild(ch);
+  cell[k]={d,ch,v:'',ans:R[r][c],key:KEY[k],r,c};
+  d.addEventListener('mousedown',e=>e.preventDefault());
+  d.addEventListener('click',()=>{
+    if(cur===k&&document.activeElement===typer){const o=dir==='A'?'D':'A';if(wordOf(k,o))dir=o}
+    select(k)});
 }
 const kwBox=document.getElementById('kw'),kwEls=MARK.map(s=>{const e=document.createElement('span');e.textContent=s;kwBox.appendChild(e);return e});
 const lists={A:document.getElementById('across'),D:document.getElementById('down')};
-words.forEach(w=>{const li=document.createElement('li');li.innerHTML=`<b>${w.n}</b><span>${CLUES[w.dir][w.n]||''}</span>`;
-  li.onclick=()=>{dir=w.dir;cell[w.cells.find(k=>!cell[k].inp.value)||w.cells[0]].inp.focus();hl()};w.li=li;lists[w.dir].appendChild(li)});
 let cur=null,dir='A';
 const wordOf=(k,d)=>words.find(w=>w.dir===d&&w.cells.includes(k));
-function hl(){Object.values(cell).forEach(x=>x.d.classList.remove('hl'));words.forEach(w=>w.li.classList.remove('act'));
-  if(!cur)return;const w=wordOf(cur,dir);if(!w)return;w.cells.forEach(k=>cell[k].d.classList.add('hl'));w.li.classList.add('act')}
+words.forEach(w=>{const li=document.createElement('li');li.innerHTML=`<b>${w.n}</b><span>${CLUES[w.dir][w.n]||''}</span>`;
+  li.addEventListener('mousedown',e=>e.preventDefault());
+  li.addEventListener('click',()=>{dir=w.dir;select(w.cells.find(k=>!cell[k].v)||w.cells[0])});
+  w.li=li;lists[w.dir].appendChild(li)});
+
+function select(k){
+  cur=k;if(!wordOf(k,dir))dir=dir==='A'?'D':'A';
+  const d=cell[k].d;typer.style.left=d.offsetLeft+'px';typer.style.top=d.offsetTop+'px';
+  const w=wordOf(k,dir);typer.setAttribute('aria-label',w?`${w.n} ${w.dir==='A'?'ヨコ':'タテ'}：${CLUES[w.dir][w.n]}`:'マスに入力');
+  if(document.activeElement!==typer)typer.focus({preventScroll:true});
+  resetTyper();hl();
+}
+function hl(){
+  Object.values(cell).forEach(x=>x.d.classList.remove('hl','cur'));words.forEach(w=>w.li.classList.remove('act'));
+  if(!cur)return;cell[cur].d.classList.add('cur');
+  const w=wordOf(cur,dir);if(!w)return;w.cells.forEach(k=>cell[k].d.classList.add('hl'));w.li.classList.add('act');
+}
+function setVal(k,v){const x=cell[k];x.v=v;x.ch.textContent=v;x.d.classList.remove('ok','ng')}
 function norm(s){return s.replace(/[Ａ-Ｚａ-ｚ０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function step(k,delta){const w=wordOf(k,dir);if(!w)return;const i=w.cells.indexOf(k)+delta;if(i>=0&&i<w.cells.length)cell[w.cells[i]].inp.focus()}
-function updKw(){Object.values(cell).forEach(x=>{if(x.key)kwEls[x.key-1].textContent=x.inp.value||MARK[x.key-1]})}
-Object.entries(cell).forEach(([k,x])=>{
-  x.inp.addEventListener('mousedown',()=>{if(cur===k){const o=dir==='A'?'D':'A';if(wordOf(k,o))dir=o;hl()}});
-  x.inp.addEventListener('focus',()=>{cur=k;if(!wordOf(k,dir))dir=dir==='A'?'D':'A';hl();setTimeout(()=>x.inp.select(),0)});
-  x.inp.addEventListener('input',()=>{const v=norm(x.inp.value);x.inp.value=v.slice(-1);x.d.classList.remove('ok','ng');updKw();if(x.inp.value)step(k,1)});
-  x.inp.addEventListener('keydown',e=>{
-    if(e.key==='Backspace'&&!x.inp.value){e.preventDefault();step(k,-1);return}
-    const mv={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
-    if(mv){e.preventDefault();dir=wordOf(k,mv[2])?mv[2]:dir;let r=x.r+mv[0],c=x.c+mv[1];
-      while(r>=0&&c>=0&&r<H&&c<W){if(isW(r,c)){cell[r+','+c].inp.focus();break}r+=mv[0];c+=mv[1]}hl()}});
+function move(delta){const w=wordOf(cur,dir);if(!w)return false;const i=w.cells.indexOf(cur)+delta;
+  if(i>=0&&i<w.cells.length){cur=w.cells[i];select(cur);return true}return false}
+function updKw(){Object.values(cell).forEach(x=>{if(x.key)kwEls[x.key-1].textContent=x.v||MARK[x.key-1]})}
+
+const savedEl=document.getElementById('saved');let savedTimer;
+function save(){
+  try{const o={};Object.entries(cell).forEach(([k,x])=>{if(x.v)o[k]=x.v});localStorage.setItem(STORE_KEY,JSON.stringify(o));
+    savedEl.textContent='自動保存しました';clearTimeout(savedTimer);savedTimer=setTimeout(()=>savedEl.textContent='',1500)}
+  catch(e){savedEl.textContent='このブラウザでは保存できないため、再読み込みすると入力が消えます。'}
+}
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');Object.entries(o).forEach(([k,v])=>{if(cell[k]&&/^[A-Z0-9]$/.test(v))setVal(k,v)})}catch(e){}
+  updKw();
+}
+
+function resetTyper(){typer.value=SENT;try{typer.setSelectionRange(1,1)}catch(e){}}
+function typeChars(s){
+  if(!cur)return;let changed=false;
+  for(const ch of norm(s)){setVal(cur,ch);changed=true;if(!move(1))break}
+  if(changed){updKw();save()}
+}
+function backspace(){
+  if(!cur)return;
+  if(cell[cur].v){setVal(cur,'')}else if(move(-1)){setVal(cur,'')}
+  updKw();save();
+}
+let composing=false;
+typer.addEventListener('compositionstart',()=>{composing=true});
+typer.addEventListener('compositionend',()=>{composing=false;handleInput()});
+typer.addEventListener('input',()=>{if(!composing)handleInput()});
+function handleInput(){
+  const v=typer.value;
+  if(!v.includes(SENT)){resetTyper();backspace();return}
+  const t=v.split(SENT).join('');resetTyper();if(t)typeChars(t);
+}
+typer.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229||!cur)return;
+  if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();backspace();return}
+  const mv={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+  if(mv){e.preventDefault();const x=cell[cur];if(wordOf(cur,mv[2]))dir=mv[2];
+    let r=x.r+mv[0],c=x.c+mv[1];
+    while(r>=0&&c>=0&&r<H&&c<W){if(isW(r,c)){select(r+','+c);return}r+=mv[0];c+=mv[1]}
+    hl();return}
+  if(e.key==='Enter'){e.preventDefault();const o=dir==='A'?'D':'A';if(wordOf(cur,o)){dir=o;select(cur)}}
 });
+typer.addEventListener('focus',()=>grid.classList.add('focused'));
+typer.addEventListener('blur',()=>grid.classList.remove('focused'));
+
+load();
 if(SHOW_TOOLS){
   const msg=document.getElementById('msg'),all=Object.values(cell);
   document.getElementById('chk').onclick=()=>{let ok=0,ng=0,empty=0;all.forEach(x=>{x.d.classList.remove('ok','ng');
-    if(!x.inp.value)empty++;else if(x.inp.value===x.ans){x.d.classList.add('ok');ok++}else{x.d.classList.add('ng');ng++}});
+    if(!x.v)empty++;else if(x.v===x.ans){x.d.classList.add('ok');ok++}else{x.d.classList.add('ng');ng++}});
     msg.textContent=ng===0&&empty===0?'全問正解です！':`正解 ${ok}マス／不正解 ${ng}マス／未入力 ${empty}マス`};
-  document.getElementById('ans').onclick=()=>{all.forEach(x=>{x.inp.value=x.ans;x.d.classList.remove('ok','ng')});updKw();msg.textContent='答えを表示しました。'};
+  document.getElementById('ans').onclick=()=>{all.forEach(x=>setVal(x.r+','+x.c,x.ans));updKw();save();msg.textContent='答えを表示しました。'};
 }
-document.getElementById('clr').onclick=()=>{Object.values(cell).forEach(x=>{x.inp.value='';x.d.classList.remove('ok','ng')});updKw();const m=document.getElementById('msg');if(m)m.textContent=''};
+document.getElementById('clr').onclick=()=>{
+  if(!confirm('入力した内容をすべて消しますか？'))return;
+  Object.keys(cell).forEach(k=>setVal(k,''));updKw();save();const m=document.getElementById('msg');if(m)m.textContent='';
+};
 </script>
 </body>
 </html>
