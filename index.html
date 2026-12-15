@@ -125,7 +125,7 @@ dialog::backdrop{background:var(--backdrop)}
 </dialog>
 
 <script>
-const R=["....PUSHOVER","M...L.......","C...A...G...","PASSTHROUGH.","....E.7.A...","..F8AI..M...","....U.......","............","..........2.",".....1408000",".....9....2.",".....8....5.","....693000.."];
+const R=["....########","#...#.......","#...#...#...","###########.","....#.#.#...","..####..#...","....#.......","............","..........#.",".....#######",".....#....#.",".....#....#.","....######.."];
 const KEY={"5,2":1,"0,8":2,"0,11":3,"6,4":4,"1,0":5,"11,5":6,"9,6":7,"12,8":8,"3,4":9,"3,10":10};
 const CLUES={
  ja:{A:{1:"Engineer's Studio Ver.12で、地震時保有水平耐力法の照査とあわせて追加された「○○○○○○○○解析」（英語で）",
@@ -156,7 +156,7 @@ const T={
    rulesTitle:"遊び方",
    rules:["マスか問題をタップすると入力画面が開きます。答えを入力して「決定」を押してください。",
      "答えはすべて半角の英字（ローマ字・英語）または数字です。全角で入力しても自動で半角に直ります。",
-     "ハイフンなどの記号は省いて入力します（例：F8-AI → F8AI）。",
+     "ハイフンなどの記号は省いて入力します（例：UC-win/Road → UCWINROAD）。",
      "ヨコとタテの両方に使われるマスは、入力画面の上部で切り替えられます。",
      "下のタブで「盤面」と「問題」を切り替えられます。",
      "入力した内容はこのブラウザに自動で保存され、再読み込みしても残ります。"],
@@ -172,7 +172,7 @@ const T={
    rulesTitle:"How to play",
    rules:["Tap a square or a clue to open the answer box. Type your answer and press OK.",
      "All answers use letters (English or romanized Japanese) or digits. Full-width characters are converted automatically.",
-     "Leave out symbols such as hyphens (e.g. F8-AI → F8AI).",
+     "Leave out symbols such as hyphens (e.g. UC-win/Road → UCWINROAD).",
      "For squares used by both an Across and a Down answer, switch between them at the top of the answer box.",
      "Use the tabs at the bottom to switch between the Board and the Clues.",
      "Your answers are saved in this browser automatically and stay after reloading."],
@@ -183,7 +183,6 @@ const T={
    confirm:"Clear all your answers?",allOk:"All correct!",
    result:(o,n,e)=>`Correct: ${o} · Wrong: ${n} · Empty: ${e}`,revealed:"Answers revealed.",
    saved:"Saved",nosave:"Your answers can't be saved in this browser and will be lost when you reload.",cellLabel:(r,c)=>`Row ${r}, column ${c}`}};
-const SHOW_TOOLS=false;
 const PREFIX='miyazaki-bonenkai-crossword-2026:';
 const STORE_KEY=PREFIX+'no-answers';
 const MARK=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
@@ -295,7 +294,7 @@ $('dlg-form').addEventListener('submit',e=>{
   curW.cells.forEach((k,i)=>{if(i<typed.length)setVal(k,typed[i]);else if(i<prefillLen)setVal(k,'')});
   refresh();save();closeDlg();
 });
-$('dlg-erase').onclick=()=>{curW.cells.forEach(k=>setVal(k,''));refresh();save();closeDlg()};
+$('dlg-erase').onclick=()=>{prefillLen=curW.cells.length;ed.value='';ed.focus();renderMini()};
 $('dlg-cancel').onclick=closeDlg;$('dlg-x').onclick=closeDlg;
 dlg.addEventListener('close',()=>Object.values(cell).forEach(x=>x.d.classList.remove('hl')));
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
@@ -305,13 +304,6 @@ function closeDlg(){if(dlg.open)dlg.close()}
 let lastMsg=null;
 function renderMsg(){const m=$('msg');if(!m)return;if(!lastMsg){m.textContent='';return}
   const L=t();m.textContent=lastMsg.type==='res'?(lastMsg.ng===0&&lastMsg.e===0?L.allOk:L.result(lastMsg.ok,lastMsg.ng,lastMsg.e)):L.revealed}
-if(SHOW_TOOLS){
-  const all=Object.values(cell);
-  $('chk').onclick=()=>{let ok=0,ng=0,e=0;all.forEach(x=>{x.d.classList.remove('ok','ng');
-    if(!x.v)e++;else if(x.v===x.ans){x.d.classList.add('ok');ok++}else{x.d.classList.add('ng');ng++}});
-    lastMsg={type:'res',ok,ng,e};renderMsg()};
-  $('ans').onclick=()=>{all.forEach(x=>setVal(x.r+','+x.c,x.ans));refresh();save();lastMsg={type:'rev'};renderMsg()};
-}
 $('clr').onclick=()=>{if(!confirm(t().confirm))return;Object.keys(cell).forEach(k=>setVal(k,''));refresh();save();lastMsg=null;renderMsg()};
 
 /* language */
